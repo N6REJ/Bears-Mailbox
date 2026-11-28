@@ -2202,12 +2202,26 @@ function MailModule:ShowMainWindow()
 end
 
 if C_Container then
-    -- Bag right-click queuing no longer replaces C_Container.UseContainerItem;
-    -- replacing a protected global taints Blizzard's bag click handler and
-    -- triggers ADDON_ACTION_FORBIDDEN.
     hooksecurefunc(C_Container, "PickupContainerItem", function(bag, slot)
         if MailModule.ui then
             MailModule.ui.lastPickup = { bag = bag, slot = slot, t = GetTime() }
         end
     end)
+end
+
+-- Wrap the bag item click handler so a plain right-click on a bag item queues it
+-- while the Send tab is open, instead of letting the game attach it to the hidden
+-- send frame. Forever has no global UseContainerItem, so the click handler is the
+-- hook point on both clients.
+if type(ContainerFrameItemButton_OnClick) == "function" and not MailModule.itemClickHooked then
+    MailModule.itemClickHooked = true
+    local originalItemClick = ContainerFrameItemButton_OnClick
+    ContainerFrameItemButton_OnClick = function(self, button, ...)
+        if button == "RightButton" and not IsShiftKeyDown() and not IsControlKeyDown() and not IsAltKeyDown()
+            and not CursorHasItem() and MailModule:IsQueuing() then
+            MailModule:QueueItem(self:GetParent():GetID(), self:GetID())
+            return
+        end
+        return originalItemClick(self, button, ...)
+    end
 end
