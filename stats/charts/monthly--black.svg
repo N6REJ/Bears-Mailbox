@@ -19,30 +19,31 @@
   </defs>
   <rect class="bg" x="0" y="0" width="1000" height="360" rx="16" />
   <text class="title" x="64" y="34">N6REJ/Bears-Mailbox downloads</text>
-  <text class="sub" x="64" y="352">Generated 2026-11-29</text>
+  <text class="sub" x="64" y="352">Generated 2026-11-30</text>
   <line x1="64" y1="52.00" x2="976" y2="52.00" class="grid"/>
-  <text x="56" y="56.00" text-anchor="end" class="axis">234</text>
+  <text x="56" y="56.00" text-anchor="end" class="axis">236</text>
   <line x1="64" y1="94.00" x2="976" y2="94.00" class="grid"/>
-  <text x="56" y="98.00" text-anchor="end" class="axis">195</text>
+  <text x="56" y="98.00" text-anchor="end" class="axis">197</text>
   <line x1="64" y1="136.00" x2="976" y2="136.00" class="grid"/>
-  <text x="56" y="140.00" text-anchor="end" class="axis">156</text>
+  <text x="56" y="140.00" text-anchor="end" class="axis">157</text>
   <line x1="64" y1="178.00" x2="976" y2="178.00" class="grid"/>
-  <text x="56" y="182.00" text-anchor="end" class="axis">117</text>
+  <text x="56" y="182.00" text-anchor="end" class="axis">118</text>
   <line x1="64" y1="220.00" x2="976" y2="220.00" class="grid"/>
-  <text x="56" y="224.00" text-anchor="end" class="axis">78</text>
+  <text x="56" y="224.00" text-anchor="end" class="axis">79</text>
   <line x1="64" y1="262.00" x2="976" y2="262.00" class="grid"/>
   <text x="56" y="266.00" text-anchor="end" class="axis">39</text>
   <line x1="64" y1="304.00" x2="976" y2="304.00" class="grid"/>
   <text x="56" y="308.00" text-anchor="end" class="axis">0</text>
-  <path d="M 64.00 304 L 64.00 304.00 L 109.60 252.31 L 155.20 222.15 L 200.80 221.08 L 246.40 193.08 L 292.00 174.77 L 337.60 156.46 L 383.20 151.08 L 428.80 120.92 L 474.40 103.69 L 520.00 101.54 L 565.60 99.38 L 611.20 99.38 L 656.80 95.08 L 702.40 92.92 L 748.00 85.38 L 793.60 77.85 L 839.20 77.85 L 884.80 68.15 L 930.40 67.08 L 976.00 52.00 L 976.00 304 Z" fill="url(#fill-monthly-black)"/>
-  <polyline class="line" points="64.00,304.00 109.60,252.31 155.20,222.15 200.80,221.08 246.40,193.08 292.00,174.77 337.60,156.46 383.20,151.08 428.80,120.92 474.40,103.69 520.00,101.54 565.60,99.38 611.20,99.38 656.80,95.08 702.40,92.92 748.00,85.38 793.60,77.85 839.20,77.85 884.80,68.15 930.40,67.08 976.00,52.00"/>
+  <path d="M 64.00 304 L 64.00 304.00 L 107.43 252.75 L 150.86 222.85 L 194.29 221.78 L 237.71 194.02 L 281.14 175.86 L 324.57 157.71 L 368.00 152.37 L 411.43 122.47 L 454.86 105.39 L 498.29 103.25 L 541.71 101.12 L 585.14 101.12 L 628.57 96.85 L 672.00 94.71 L 715.43 87.24 L 758.86 79.76 L 802.29 79.76 L 845.71 70.15 L 889.14 69.08 L 932.57 54.14 L 976.00 52.00 L 976.00 304 Z" fill="url(#fill-monthly-black)"/>
+  <polyline class="line" points="64.00,304.00 107.43,252.75 150.86,222.85 194.29,221.78 237.71,194.02 281.14,175.86 324.57,157.71 368.00,152.37 411.43,122.47 454.86,105.39 498.29,103.25 541.71,101.12 585.14,101.12 628.57,96.85 672.00,94.71 715.43,87.24 758.86,79.76 802.29,79.76 845.71,70.15 889.14,69.08 932.57,54.14 976.00,52.00"/>
   <circle class="dot" cx="976.00" cy="52.00" r="4.5"/>
   
   <text class="axis" x="64.00" y="336" text-anchor="start">2026-11-09</text>
-  <text class="axis" x="246.40" y="336" text-anchor="middle">2026-11-13</text>
-  <text class="axis" x="428.80" y="336" text-anchor="middle">2026-11-17</text>
-  <text class="axis" x="611.20" y="336" text-anchor="middle">2026-11-21</text>
-  <text class="axis" x="793.60" y="336" text-anchor="middle">2026-11-25</text>
-  <text class="axis" x="976.00" y="336" text-anchor="end">2026-11-29</text>
-  <text class="latest" x="976" y="34" text-anchor="end">Latest month: 234</text>
+  <text class="axis" x="237.71" y="336" text-anchor="middle">2026-11-13</text>
+  <text class="axis" x="411.43" y="336" text-anchor="middle">2026-11-17</text>
+  <text class="axis" x="585.14" y="336" text-anchor="middle">2026-11-21</text>
+  <text class="axis" x="758.86" y="336" text-anchor="middle">2026-11-25</text>
+  <text class="axis" x="932.57" y="336" text-anchor="middle">2026-11-29</text>
+  <text class="axis" x="976.00" y="336" text-anchor="end">2026-11-30</text>
+  <text class="latest" x="976" y="34" text-anchor="end">Latest month: 236</text>
 </svg>
