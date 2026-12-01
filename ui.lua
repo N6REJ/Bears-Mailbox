@@ -1000,12 +1000,127 @@ function MailModule:RefreshQueue()
         ui._scrolling = true
         ui.queueScrollBar:SetMinMaxValues(0, maxScroll)
         ui.queueScrollBar:SetValue(ui.queueScroll and ui.queueScroll:GetVerticalScroll() or 0)
-        ui.queueScrollBar:SetShown(maxScroll > 0)
+        ui.queueScrollBar:SetShown(maxScroll > 0 and not ui.bagMode)
         ui._scrolling = false
     end
-    ui.attachEmpty:SetShown(#queue == 0)
+    ui.attachEmpty:SetText(L["Drag items in to add them to the send queue"])
+    ui.attachEmpty:SetShown(#queue == 0 and not ui.bagMode)
     local mails = math.max(1, math.ceil(#queue / ATTACHMENTS_MAX_SEND))
     ui.postage:SetText(string.format(L["Total Postage: %s"], FormatMoneyText(30 * mails)))
+end
+
+-- Tooltip used to read an item's binding text. Soulbound, quest, conjured and
+-- bind-on-pickup items can't be mailed, so they are left out of the bag list.
+local scanTooltip = CreateFrame("GameTooltip", "BearsMailboxScanTooltip", UIParent, "GameTooltipTemplate")
+scanTooltip:SetOwner(UIParent, "ANCHOR_NONE")
+
+local function IsMailableBagItem(bag, slot)
+    scanTooltip:ClearLines()
+    scanTooltip:SetBagItem(bag, slot)
+    for i = 1, scanTooltip:NumLines() do
+        local line = _G["BearsMailboxScanTooltipTextLeft" .. i]
+        local text = line and line:GetText()
+        if text and (text == ITEM_SOULBOUND or text == ITEM_BIND_QUEST or text == ITEM_CONJURED or text == ITEM_BIND_ON_PICKUP) then
+            return false
+        end
+    end
+    return true
+end
+
+local function NewBagCell(ui, i)
+    local cell = CreateFrame("Button", nil, ui.bagContent, BACKDROP)
+    cell:SetSize(56, 56)
+    Box(cell, C.panel, C.border)
+    cell.icon = cell:CreateTexture(nil, "ARTWORK")
+    cell.icon:SetPoint("TOPLEFT", 2, -2)
+    cell.icon:SetPoint("BOTTOMRIGHT", -2, 2)
+    cell.count = Text(cell, "GameFontNormal", { 1, 1, 1, 1 }, "RIGHT")
+    cell.count:SetPoint("BOTTOMRIGHT", -6, 4)
+    cell:RegisterForClicks("LeftButtonUp", "RightButtonUp")
+    cell:SetScript("OnClick", function(self)
+        if self.entry and not CursorHasItem() then
+            MailModule:QueueItem(self.entry.bag, self.entry.slot)
+            MailModule:RefreshBagList()
+        end
+    end)
+    cell:SetScript("OnEnter", function(self)
+        if self.entry and self.entry.link then
+            GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
+            GameTooltip:SetHyperlink(self.entry.link)
+            GameTooltip:Show()
+        end
+    end)
+    cell:SetScript("OnLeave", function() GameTooltip:Hide() end)
+    ui.bagCells[i] = cell
+    return cell
+end
+
+function MailModule:RefreshBagList()
+    local ui = self.ui
+    if not ui or not ui.bagMode or not ui.bagContent then return end
+    local queued = {}
+    for _, e in ipairs(ui.queue) do
+        queued[e.bag .. ":" .. e.slot] = true
+    end
+    local entries = {}
+    if self.testMode then
+        local icons = { "Interface\\Icons\\INV_Misc_Coin_01", "Interface\\Icons\\INV_Misc_Bag_08", "Interface\\Icons\\INV_Letter_15", "Interface\\Icons\\INV_Sword_04", "Interface\\Icons\\INV_Misc_Gem_01", "Interface\\Icons\\INV_Potion_51", "Interface\\Icons\\INV_Chest_Chain_04", "Interface\\Icons\\INV_Misc_Food_15" }
+        for i = 1, 24 do
+            table.insert(entries, { icon = icons[(i % 8) + 1], count = (i % 4) + 1, queued = (i % 5 == 0) })
+        end
+    else
+        for bag = 0, 4 do
+            for slot = 1, C_Container.GetContainerNumSlots(bag) do
+                local info = C_Container.GetContainerItemInfo(bag, slot)
+                if info and info.hyperlink and IsMailableBagItem(bag, slot) then
+                    table.insert(entries, {
+                        bag = bag, slot = slot, link = info.hyperlink, icon = info.iconFileID,
+                        count = info.stackCount or 1, queued = queued[bag .. ":" .. slot] or false,
+                    })
+                end
+            end
+        end
+    end
+    local itemsW = (ui.itemsBox and ui.itemsBox:GetWidth()) or 860
+    if itemsW < QUEUE_STEP then itemsW = 860 end
+    local availW = itemsW - 16
+    if availW < QUEUE_STEP then availW = itemsW end
+    local cols = math.max(1, math.min(QUEUE_COLS, math.floor(availW / QUEUE_STEP)))
+    ui.bagContent:SetWidth(availW)
+    for i, e in ipairs(entries) do
+        local cell = ui.bagCells[i] or NewBagCell(ui, i)
+        cell.entry = e
+        cell.icon:SetTexture(e.icon)
+        cell.count:SetText(e.count > 1 and e.count or "")
+        cell:SetAlpha(e.queued and 0.35 or 1)
+        cell:ClearAllPoints()
+        cell:SetPoint("TOPLEFT", ui.bagContent, "TOPLEFT",
+            ((i - 1) % cols) * QUEUE_STEP, -math.floor((i - 1) / cols) * QUEUE_STEP)
+        cell:Show()
+    end
+    for i = #entries + 1, #ui.bagCells do ui.bagCells[i]:Hide() end
+    local contentH = math.max(QUEUE_STEP, math.ceil(#entries / cols) * QUEUE_STEP)
+    ui.bagContent:SetHeight(contentH)
+    local maxScroll = math.max(0, contentH - ui.bagScroll:GetHeight())
+    if ui.bagScroll:GetVerticalScroll() > maxScroll then ui.bagScroll:SetVerticalScroll(maxScroll) end
+    ui.attachEmpty:SetText(L["No bag items to send"])
+    ui.attachEmpty:SetShown(#entries == 0)
+end
+
+function MailModule:ToggleBagMode()
+    local ui = self.ui
+    if not ui then return end
+    ui.bagMode = not ui.bagMode
+    ui.queueScroll:SetShown(not ui.bagMode)
+    ui.bagScroll:SetShown(ui.bagMode)
+    ui.queueScrollBar:SetShown(false)
+    ui.itemsHeaderLabel:SetText(ui.bagMode and L["Bag items"] or L["Items"])
+    ui.bagsBtn.label:SetText(ui.bagMode and L["Queue"] or L["Bags"])
+    if ui.bagMode then
+        self:RefreshBagList()
+    else
+        self:RefreshQueue()
+    end
 end
 
 function MailModule:SendFromUI()
@@ -1564,6 +1679,7 @@ local function BuildSend(parent, ui)
     local hItems = Text(itemsHeader, "GameFontNormalSmall", { 0, 0, 0, 1 })
     hItems:SetPoint("LEFT", 12, 0)
     hItems:SetText(L["Items"])
+    ui.itemsHeaderLabel = hItems
     local hAmount = Text(itemsHeader, "GameFontNormalSmall", { 0, 0, 0, 1 }, "RIGHT")
     hAmount:SetPoint("RIGHT", itemsHeader, "RIGHT", -12, 0)
     hAmount:SetText(L["Amount"])
@@ -1621,6 +1737,19 @@ local function BuildSend(parent, ui)
         end
     end)
     ui.queueCells = {}
+    ui.bagScroll = CreateFrame("ScrollFrame", nil, ui.itemsBox)
+    ui.bagScroll:SetPoint("TOPLEFT", ui.itemsBox, "TOPLEFT", 0, -26)
+    ui.bagScroll:SetPoint("BOTTOMRIGHT", ui.itemsBox, "BOTTOMRIGHT", 0, 30)
+    ui.bagScroll:EnableMouseWheel(true)
+    ui.bagScroll:SetScript("OnMouseWheel", function(self, delta)
+        local maxScroll = math.max(0, ui.bagContent:GetHeight() - self:GetHeight())
+        self:SetVerticalScroll(math.min(maxScroll, math.max(0, self:GetVerticalScroll() - delta * QUEUE_STEP)))
+    end)
+    ui.bagContent = CreateFrame("Frame", nil, ui.bagScroll)
+    ui.bagContent:SetSize(800, QUEUE_STEP)
+    ui.bagScroll:SetScrollChild(ui.bagContent)
+    ui.bagScroll:Hide()
+    ui.bagCells = {}
     local footer = NewBox(ui.itemsBox, { 0.92, 0.88, 0.78, 0.65 }, C.border)
     footer:SetSize(860 - sendBodyPadL - sendBodyPadR, 30)
     footer:SetPoint("BOTTOMLEFT", ui.itemsBox, "BOTTOMLEFT", 0, 0)
@@ -1630,6 +1759,10 @@ local function BuildSend(parent, ui)
     local allBags = NewButton(footer, L["Send all in bags"], 190, 24)
     allBags:SetPoint("RIGHT", footer, "RIGHT", -4, 0)
     allBags:SetScript("OnClick", function() MailModule:QueueAllBags() end)
+    local bagsBtn = NewButton(footer, L["Bags"], 110, 24)
+    bagsBtn:SetPoint("RIGHT", allBags, "LEFT", -6, 0)
+    bagsBtn:SetScript("OnClick", function() MailModule:ToggleBagMode() end)
+    ui.bagsBtn = bagsBtn
 
     ui.goldLabelBg = CreateFrame("Frame", nil, parent, BACKDROP)
     Box(ui.goldLabelBg, { C.button[1], C.button[2], C.button[3], 1 }, C.border)
@@ -2000,7 +2133,12 @@ function MailModule:ShowMainWindow()
     tinsert(UISpecialFrames, "BearsMailboxMainFrame")
     ui.frame = f
     f:RegisterEvent("GUILD_ROSTER_UPDATE")
-    f:SetScript("OnEvent", function()
+    f:RegisterEvent("BAG_UPDATE")
+    f:SetScript("OnEvent", function(_, event)
+        if event == "BAG_UPDATE" then
+            MailModule:RefreshBagList()
+            return
+        end
         if ui.recipient and ui.recipient:HasFocus() then MailModule:UpdateSuggestions(ui.recipient) end
     end)
 
@@ -2209,19 +2347,4 @@ if C_Container then
     end)
 end
 
--- Wrap the bag item click handler so a plain right-click on a bag item queues it
--- while the Send tab is open, instead of letting the game attach it to the hidden
--- send frame. Forever has no global UseContainerItem, so the click handler is the
--- hook point on both clients.
-if type(ContainerFrameItemButton_OnClick) == "function" and not MailModule.itemClickHooked then
-    MailModule.itemClickHooked = true
-    local originalItemClick = ContainerFrameItemButton_OnClick
-    ContainerFrameItemButton_OnClick = function(self, button, ...)
-        if button == "RightButton" and not IsShiftKeyDown() and not IsControlKeyDown() and not IsAltKeyDown()
-            and not CursorHasItem() and MailModule:IsQueuing() then
-            MailModule:QueueItem(self:GetParent():GetID(), self:GetID())
-            return
-        end
-        return originalItemClick(self, button, ...)
-    end
-end
+

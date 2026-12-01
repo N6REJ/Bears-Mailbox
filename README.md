@@ -30,7 +30,7 @@ A themematic, TSM-style window with **Inbox** and **Send** tabs. It opens automa
 - Expiring mail (3 days or fewer) is noted in the debug log.
 
 ### Sending mail (Send tab)
-- **Queue** — drag items from your bags into the Items box, right-click them in your bags while the Send tab is open (on both retail and Forever, with Blizzard's bags or BetterBags), right-click a BetterBags category header to queue everything in that category, or press **Send all in bags** to queue everything. The status line shows the total number of queued items, adding up across categories. Click a queued item to remove it. The queue can hold any number of items.
+- **Queue** — drag items from your bags into the Items box, right-click a BetterBags category header to queue everything in that category, or press **Send all in bags** to queue everything. The status line shows the total number of queued items, adding up across categories. Click a queued item to remove it. The queue can hold any number of items.
 - **Send Mail** sends the queue in mails of up to 12 items each, one after another. Gold and COD go on the first mail. Postage is shown for the number of mails needed. If the game asks you to confirm sending to an unfamiliar character, accept the prompt; if it isn't confirmed within 20 seconds, the send is cancelled and the items are returned to your bags.
 - **Gold** is entered in three boxes (gold, silver, copper). **Make COD** turns the send into cash-on-delivery.
 - **Subject & description** are optional and hidden until you click "+ Add subject & description".
