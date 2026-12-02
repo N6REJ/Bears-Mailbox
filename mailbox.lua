@@ -186,6 +186,7 @@ local MAILBOX_EVENTS = {
     "MAIL_FAILED",
     "MAIL_INBOX_UPDATE",
     "MAIL_CLOSED",
+    "MAIL_SEND_INFO_UPDATE",
     "UI_ERROR_MESSAGE",
 }
 
@@ -288,12 +289,81 @@ function MailModule:OnEvent(event, ...)
         if self.openResume then self.openResume() end
         self:CheckExpiring()
         self:RefreshInbox()
+    elseif event == "MAIL_SEND_INFO_UPDATE" then
+        self:ConvertAttachmentsToQueue()
     elseif event == "MAIL_SHOW" then
         self:OnMailShow()
     elseif event == "MAIL_CLOSED" then
         self:OnMailClosed()
         self:DeactivateMailbox()
     end
+end
+
+-- Blizzard's send frame stays hidden behind our window, so a plain right-click
+-- on a bag item attaches it there instead of adding it to our queue. Move those
+-- attachments into the queue and hand the items back to the bags, which makes
+-- one right-click enough. This is event-driven: neither
+-- ContainerFrameItemButton_OnClick nor C_Container.UseContainerItem is hooked
+-- or replaced.
+function MailModule:FindBagSlotForLink(link)
+    local queued = {}
+    if self.ui then
+        for _, e in ipairs(self.ui.queue) do
+            queued[e.bag .. ":" .. e.slot] = true
+        end
+    end
+    for bag = 0, 4 do
+        for slot = 1, CompatContainerNumSlots(bag) do
+            local key = bag .. ":" .. slot
+            local info = C_Container and C_Container.GetContainerItemInfo and C_Container.GetContainerItemInfo(bag, slot)
+            local bagLink = info and info.hyperlink or CompatContainerItemLink(bag, slot)
+            if not queued[key] and bagLink == link then
+                return bag, slot
+            end
+        end
+    end
+    return nil
+end
+
+function MailModule:QueuePendingAttachments(attempt)
+    local pending = self._pendingAttachmentLinks
+    if not pending then return end
+    local left = {}
+    for _, link in ipairs(pending) do
+        local bag, slot = self:FindBagSlotForLink(link)
+        if bag then
+            self:QueueItem(bag, slot, true)
+            self:Debug("queued right-click attachment: " .. tostring(link))
+        else
+            left[#left + 1] = link
+        end
+    end
+    if self.ui then self:RefreshQueue() end
+    if #left > 0 and (attempt or 0) < 3 then
+        self._pendingAttachmentLinks = left
+        C_Timer.After(0.05, function() self:QueuePendingAttachments((attempt or 0) + 1) end)
+    else
+        self._pendingAttachmentLinks = nil
+    end
+end
+
+function MailModule:ConvertAttachmentsToQueue()
+    if self.sending or self._convertingAttachments then return end
+    if not (self.IsQueuing and self:IsQueuing()) then return end
+    local links = {}
+    for i = 1, ATTACHMENTS_MAX_SEND do
+        local link = GetSendMailItemLink and GetSendMailItemLink(i)
+        if link then links[#links + 1] = link end
+    end
+    if #links == 0 then return end
+    self._convertingAttachments = true
+    ClearSendMail()
+    self._pendingAttachmentLinks = links
+    -- ClearSendMail returns the items to the bags a moment later.
+    C_Timer.After(0, function()
+        self._convertingAttachments = false
+        self:QueuePendingAttachments(0)
+    end)
 end
 
 function MailModule:Debug(msg)

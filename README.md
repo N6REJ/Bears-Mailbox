@@ -30,7 +30,7 @@ A themematic, TSM-style window with **Inbox** and **Send** tabs. It opens automa
 - Expiring mail (3 days or fewer) is noted in the debug log.
 
 ### Sending mail (Send tab)
-- **Queue** — drag items from your bags into the Items box, right-click a BetterBags category header to queue everything in that category, or press **Send all in bags** to queue everything. The status line shows the total number of queued items, adding up across categories. Click a queued item to remove it. The queue can hold any number of items.
+- **Queue** — right-click a bag item to add it to the queue, drag items from your bags into the Items box, right-click a BetterBags category header to queue everything in that category, or press **Send all in bags** to queue everything. A single right-click is enough: the item moves into the queue and stays in your bags. The status line shows the total number of queued items, adding up across categories. Click a queued item to remove it. The queue can hold any number of items.
 - **Send Mail** sends the queue in mails of up to 12 items each, one after another. Gold and COD go on the first mail. Postage is shown for the number of mails needed. If the game asks you to confirm sending to an unfamiliar character, accept the prompt; if it isn't confirmed within 20 seconds, the send is cancelled and the items are returned to your bags.
 - **Gold** is entered in three boxes (gold, silver, copper). **Make COD** turns the send into cash-on-delivery.
 - **Subject & description** are optional and hidden until you click "+ Add subject & description".
@@ -83,7 +83,7 @@ Built for **retail** (12.0.x) with `## Interface: 120105`, plus Forever support 
 - Open All and category buttons take attachments from every slot. The game leaves taken items as empty slots, so the addon checks all of them.
 - Sending uses the game's connected-realm rules. If a realm can't receive mail from your character, the game shows its own error, which appears in the status line.
 - Pending mail tracking is a lightweight record of what you've sent; it doesn't scan quantities the way TSM does.
-- With BetterBags installed, its category right-click queues items for sending while the Send tab is open. Closing the Bears Mailbox window closes the mailbox, so BetterBags closes your bags too.
+- Right-clicking a bag item on the Send tab queues that item with one click. With BetterBags installed, right-clicking a category header queues everything in that category. Closing the Bears Mailbox window closes the mailbox, so BetterBags closes your bags too.
 - All user-facing text is localized (enUS, deDE, enGB, esES, esMX, frFR, itIT, koKR, ptBR, ruRU, zhCN, zhTW); missing translations fall back to English.
 
 ## License
