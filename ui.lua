@@ -1212,6 +1212,24 @@ function MailModule:HideBlizzardMail()
     MailFrame:SetPoint("TOPLEFT", UIParent, "TOPLEFT", -10000, 0)
 end
 
+-- Small switch button on Blizzard's mail frame, equivalent to TSM's return
+-- button. It brings the Bears Mailbox window back and remembers that choice.
+function MailModule:CreateBlizzardSwitchButton()
+    if self.blizzardSwitchButton or not MailFrame then return end
+    local b = NewLink(MailFrame, "Bears mailbox", 110, 18, C.gold, "CENTER", "GameFontNormalSmall", C.button)
+    local x = (WOW_PROJECT_ID == WOW_PROJECT_MAINLINE) and -27 or -30
+    b:SetPoint("TOPRIGHT", MailFrame, "TOPRIGHT", x, -4)
+    b:SetFrameLevel((MailFrame:GetFrameLevel() or 1) + 600)
+    b:SetScript("OnClick", function()
+        MailModule.addon.db.profile.autoShowWindow = true
+        if OpenMailFrame then OpenMailFrame:Hide() end
+        if CheckInbox then CheckInbox() end
+        MailModule:ShowMainWindow()
+        MailModule:HideBlizzardMail()
+    end)
+    self.blizzardSwitchButton = b
+end
+
 function MailModule:RestoreBlizzardMail()
     if not MailFrame then return end
     MailFrame:SetAlpha(1)
@@ -1220,6 +1238,7 @@ function MailModule:RestoreBlizzardMail()
         MailFrame:ClearAllPoints()
         MailFrame:SetPoint(a[1], a[2], a[3], a[4], a[5])
     end
+    self:CreateBlizzardSwitchButton()
 end
 
 function MailModule:Notify(msg)
@@ -2091,6 +2110,11 @@ function MailModule:SetTheme(key)
 end
 
 function MailModule:ShowMainWindow()
+    -- Reopening the window while a mailbox is still open (for example with
+    -- /bm window after switching to the Blizzard UI) must re-arm the events.
+    if self.ActivateMailbox and MailFrame and MailFrame:IsShown() then
+        self:ActivateMailbox()
+    end
     if self.HookBetterBags then self:HookBetterBags() end
     if self.ui then
         self.ui.selectTab("Inbox")
@@ -2130,6 +2154,12 @@ function MailModule:ShowMainWindow()
         MailModule:SavePosition(frame, "mainPos")
     end)
     f:SetScript("OnShow", function() MailModule:RefreshInbox() end)
+    f:HookScript("OnHide", function()
+        -- Theme changes rebuild the window, so keep the mailbox armed then.
+        if not MailModule._themeChanging and MailModule.DeactivateMailbox then
+            MailModule:DeactivateMailbox()
+        end
+    end)
     tinsert(UISpecialFrames, "BearsMailboxMainFrame")
     ui.frame = f
     f:RegisterEvent("GUILD_ROSTER_UPDATE")
@@ -2306,7 +2336,6 @@ function MailModule:ShowMainWindow()
         if ui.messageFrame then ui.messageFrame:Hide() end
         ui.activeTab = name
         for n, p in pairs(ui.panels) do p:SetShown(n == name) end
-        if MailModule.UpdateQueuingOverride then MailModule:UpdateQueuingOverride() end
         if MailFrame and MailFrame:IsShown() then
             local tab = (name == "Send" and MailFrameTab2) or (name == "Inbox" and MailFrameTab1)
             if tab then tab:Click() end
@@ -2336,9 +2365,11 @@ function MailModule:ShowMainWindow()
     self.mainFrame = f
     ui.selectTab("Inbox")
     f:Show()
-    if MailModule.UpdateQueuingOverride then MailModule:UpdateQueuingOverride() end
 end
 
+-- Deliberately do not replace C_Container.UseContainerItem or
+-- ContainerFrameItemButton_OnClick. Replacing either taints Blizzard's bag
+-- click handler and causes ADDON_ACTION_FORBIDDEN for this addon.
 if C_Container then
     hooksecurefunc(C_Container, "PickupContainerItem", function(bag, slot)
         if MailModule.ui then

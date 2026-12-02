@@ -178,48 +178,66 @@ function MailModule:RestorePosition(frame, key)
     end
 end
 
+-- Mailbox events stay unregistered until a mailbox is actually opened. This
+-- keeps the addon passive at login and avoids touching Blizzard's mail/container
+-- state (or BetterBags) before the player visits a mailbox.
+local MAILBOX_EVENTS = {
+    "MAIL_SUCCESS",
+    "MAIL_FAILED",
+    "MAIL_INBOX_UPDATE",
+    "MAIL_CLOSED",
+    "UI_ERROR_MESSAGE",
+}
+
+function MailModule:ActivateMailbox()
+    if self.mailboxActive then return end
+    self.mailboxActive = true
+    self.mailboxOpen = true
+    if self.eventFrame then
+        for _, event in ipairs(MAILBOX_EVENTS) do
+            self.eventFrame:RegisterEvent(event)
+        end
+    end
+    self:HookBetterBags()
+    self:HookMailFrame()
+    self:Debug("Bears Mailbox: mailbox activated")
+end
+
+function MailModule:DeactivateMailbox()
+    if not self.mailboxActive then return end
+    self.mailboxActive = false
+    self.mailboxOpen = false
+    if self.eventFrame then
+        for _, event in ipairs(MAILBOX_EVENTS) do
+            self.eventFrame:UnregisterEvent(event)
+        end
+    end
+    self:Debug("Bears Mailbox: mailbox deactivated")
+end
+
 function MailModule:Init(addon)
     self.addon = addon
     self.eventFrame = CreateFrame("Frame")
-    self.eventFrame:RegisterEvent("MAIL_SUCCESS")
-    self.eventFrame:RegisterEvent("MAIL_FAILED")
-    self.eventFrame:RegisterEvent("MAIL_INBOX_UPDATE")
     self.eventFrame:RegisterEvent("MAIL_SHOW")
-    self.eventFrame:RegisterEvent("MAIL_CLOSED")
-    self.eventFrame:RegisterEvent("UI_ERROR_MESSAGE")
     self.eventFrame:RegisterEvent("ADDON_LOADED")
     self.eventFrame:SetScript("OnEvent", function(_, event, ...)
         if event == "ADDON_LOADED" then
             local name = ...
-            if name == "BetterBags" then
+            -- BetterBags loads after us; hook it only if the mailbox is open.
+            -- Otherwise ActivateMailbox will hook it on the next MAIL_SHOW.
+            if name == "BetterBags" and self.mailboxOpen then
                 self:HookBetterBags()
-            end
-            if name == "Blizzard_MailUI" or MailFrame then
-                self:HookMailFrame()
             end
         else
             self:OnEvent(event, ...)
         end
-    end)
-    self:HookMailFrame()
-    local ticks = 0
-    C_Timer.NewTicker(1, function(ticker)
-        ticks = ticks + 1
-        if IsInInstance and IsInInstance() then
-            ticker:Cancel()
-            return
-        end
-        if MailFrame then
-            self:HookMailFrame()
-            if self.hooked then ticker:Cancel() end
-        end
-        if ticks >= 60 then ticker:Cancel() end
     end)
 end
 
 function MailModule:OnEvent(event, ...)
     if event == "MAIL_SHOW" then
         self.mailboxOpen = true
+        self:ActivateMailbox()
     elseif event == "MAIL_CLOSED" then
         self.mailboxOpen = false
     end
@@ -274,6 +292,7 @@ function MailModule:OnEvent(event, ...)
         self:OnMailShow()
     elseif event == "MAIL_CLOSED" then
         self:OnMailClosed()
+        self:DeactivateMailbox()
     end
 end
 
@@ -346,10 +365,13 @@ function MailModule:HookMailFrame()
     self:Debug("Bears Mailbox: hooked MailFrame")
     MailFrame:HookScript("OnShow", function()
         C_Timer.After(0.1, function() self:CreateButtons() end)
-        C_Timer.After(0.1, function() if MailModule.UpdateQueuingOverride then MailModule:UpdateQueuingOverride() end end)
     end)
+    -- Some clients (retail's interaction manager) do not fire MAIL_CLOSED
+    -- reliably, so use the frame's own OnHide as the close signal too.
     MailFrame:HookScript("OnHide", function()
-        C_Timer.After(0, function() if MailModule.UpdateQueuingOverride then MailModule:UpdateQueuingOverride() end end)
+        self.mailboxOpen = false
+        self:OnMailClosed()
+        self:DeactivateMailbox()
     end)
     self:CreateButtons()
 end
@@ -555,6 +577,7 @@ MailModule.sendingLetter = false
 
 function MailModule:OnMailShow()
     self:Debug("Bears Mailbox: MAIL_SHOW (MailFrame=" .. tostring(MailFrame ~= nil) .. ", InboxFrame=" .. tostring(InboxFrame ~= nil) .. ")")
+    if self.CreateBlizzardSwitchButton then self:CreateBlizzardSwitchButton() end
     if self.checkTicker then self.checkTicker:Cancel() end
     if CheckInbox then CheckInbox() end
     if not self.sending then ClearSendMail() end
