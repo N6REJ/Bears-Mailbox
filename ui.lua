@@ -1005,8 +1005,16 @@ function MailModule:RefreshQueue()
     end
     ui.attachEmpty:SetText(L["Right-click a bag item, or drag it here, to add it to the send queue"])
     ui.attachEmpty:SetShown(#queue == 0 and not ui.bagMode)
-    local mails = math.max(1, math.ceil(#queue / ATTACHMENTS_MAX_SEND))
-    ui.postage:SetText(string.format(L["Total Postage: %s"], FormatMoneyText(30 * mails)))
+    -- Postage is 30 copper per attachment slot in each mail, and a mail with
+    -- no attachments still costs 30 copper.
+    local postage = 0
+    for first = 1, #queue, ATTACHMENTS_MAX_SEND do
+        postage = postage + 30 * math.min(ATTACHMENTS_MAX_SEND, #queue - first + 1)
+    end
+    if postage == 0 then postage = 30 end
+    ui.postageCopper = postage
+    ui.postage:SetText(string.format(L["Total Postage: %s"], FormatMoneyText(postage)))
+    if ui.updateTotal then ui.updateTotal() end
 end
 
 -- Tooltip used to read an item's binding text. Soulbound, quest, conjured and
@@ -1775,6 +1783,7 @@ local function BuildSend(parent, ui)
     ui.postage = Text(footer, "GameFontNormal", { 0, 0, 0, 1 })
     ui.postage:SetPoint("LEFT", 12, 0)
     ui.postage:SetText(string.format(L["Total Postage: %s"], FormatMoneyText(30)))
+    ui.postageCopper = 30
     local allBags = NewButton(footer, L["Send all in bags"], 190, 24)
     allBags:SetPoint("RIGHT", footer, "RIGHT", -4, 0)
     allBags:SetScript("OnClick", function() MailModule:QueueAllBags() end)
@@ -1792,22 +1801,55 @@ local function BuildSend(parent, ui)
     ui.goldLabel:SetShadowOffset(0, 0)
     ui.goldLabelBg:SetSize(ui.goldLabel:GetStringWidth() + 8, ui.goldLabel:GetStringHeight() + 8)
     local function MoneyBox(suffix)
-        local eb = NewInput(parent, 100, 30)
+        local eb = NewInput(parent, 80, 30)
         eb:SetNumeric(true)
         eb:SetJustifyH("RIGHT")
         eb:SetTextInsets(8, 30, 0, 0)
+        local coinColor = (suffix == "g") and { 0.65, 0.45, 0 } or (suffix == "s") and { 0.4, 0.4, 0.45 } or { 0.6, 0.32, 0.12 }
+        eb:SetTextColor(unpack(coinColor))
         eb:SetText("0")
         local iconFile = (suffix == "g") and "UI-GoldIcon" or (suffix == "s") and "UI-SilverIcon" or "UI-CopperIcon"
         local ic = eb:CreateTexture(nil, "OVERLAY")
         ic:SetTexture("Interface/MoneyFrame/" .. iconFile)
         ic:SetSize(18, 18)
         ic:SetPoint("RIGHT", -12, 0)
+        eb:SetScript("OnEditFocusGained", function(self)
+            self:SetBackdropBorderColor(unpack(C.gold))
+            self:HighlightText()
+        end)
+        eb:SetScript("OnTextChanged", function()
+            if ui.updateTotal then ui.updateTotal() end
+        end)
+        eb:SetScript("OnTabPressed", function(self)
+            local boxes = { ui.goldG, ui.goldS, ui.goldC }
+            local index = (self == ui.goldG and 1) or (self == ui.goldS and 2) or 3
+            local step = IsShiftKeyDown() and -1 or 1
+            local nextBox = boxes[index + step]
+            if nextBox then
+                nextBox:SetFocus()
+            else
+                self:ClearFocus()
+            end
+        end)
         return eb
     end
     ui.goldG = MoneyBox("g")
     ui.goldS = MoneyBox("s")
     ui.goldC = MoneyBox("c")
     ui.cod = NewCheck(parent, L["Make COD"])
+
+    ui.totalLabelBg = CreateFrame("Frame", nil, parent, BACKDROP)
+    Box(ui.totalLabelBg, { C.button[1], C.button[2], C.button[3], 1 }, C.border)
+    ui.totalLabel = Text(ui.totalLabelBg, "GameFontNormal", C.buttonText or C.text)
+    ui.totalLabel:SetFont(FONT_FILE, (FONT_SIZES.GameFontNormal or 15) + 2, "")
+    ui.totalLabel:SetPoint("LEFT", ui.totalLabelBg, "LEFT", 4, 0)
+    ui.totalLabel:SetShadowOffset(0, 0)
+    function ui.updateTotal()
+        local copper = (ui.postageCopper or 30) + CopperFromFields(ui)
+        ui.totalLabel:SetText(L["Total Cost:"] .. " " .. FormatMoney(copper))
+        ui.totalLabelBg:SetSize(ui.totalLabel:GetStringWidth() + 8, ui.totalLabel:GetStringHeight() + 8)
+    end
+    ui.updateTotal()
 
     ui.sendBtn = NewButton(parent, L["Send Mail"], 700, 40)
     ui.sendBtn:SetScript("OnClick", function() MailModule:SendFromUI() end)
@@ -1829,7 +1871,7 @@ local function BuildSend(parent, ui)
     end)
     ui.clearBtn = clear
 
-    ui.pendingBtn = NewButton(parent, L["Pending"], 160, 30)
+    ui.pendingBtn = NewButton(parent, L["Pending"], 100, 30)
     ui.pendingBtn:SetScript("OnClick", function() MailModule:ListPending() end)
 
     function ui.relayout()
@@ -1853,13 +1895,15 @@ local function BuildSend(parent, ui)
         ui.goldG:ClearAllPoints()
         ui.goldG:SetPoint("TOPLEFT", parent, "TOPLEFT", 70, goldY)
         ui.goldS:ClearAllPoints()
-        ui.goldS:SetPoint("TOPLEFT", parent, "TOPLEFT", 180, goldY)
+        ui.goldS:SetPoint("TOPLEFT", parent, "TOPLEFT", 160, goldY)
         ui.goldC:ClearAllPoints()
-        ui.goldC:SetPoint("TOPLEFT", parent, "TOPLEFT", 290, goldY)
+        ui.goldC:SetPoint("TOPLEFT", parent, "TOPLEFT", 250, goldY)
+        ui.totalLabelBg:ClearAllPoints()
+        ui.totalLabelBg:SetPoint("TOPLEFT", parent, "TOPLEFT", 350, goldY - math.floor((30 - ui.totalLabelBg:GetHeight()) / 2))
         ui.cod:ClearAllPoints()
-        ui.cod:SetPoint("TOPLEFT", parent, "TOPLEFT", 410, goldY - math.floor((30 - ui.cod:GetHeight()) / 2))
+        ui.cod:SetPoint("TOPLEFT", parent, "TOPLEFT", 580, goldY - math.floor((30 - ui.cod:GetHeight()) / 2))
         ui.pendingBtn:ClearAllPoints()
-        ui.pendingBtn:SetPoint("TOPLEFT", parent, "TOPLEFT", 600, goldY)
+        ui.pendingBtn:SetPoint("TOPLEFT", parent, "TOPLEFT", 730, goldY)
         local sendY = goldY - 44
         ui.sendBtn:ClearAllPoints()
         ui.sendBtn:SetPoint("TOPLEFT", parent, "TOPLEFT", 0, sendY)
