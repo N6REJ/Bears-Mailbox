@@ -41,7 +41,7 @@ Charts are generated on the first run. Customize them freely; only the data tabl
 | Metric | Value |
 |---|---|
 | Total | 305 |
-| Day | 11 |
+| Day | 0 |
 | Week | 0 |
 | Month | 58 |
 | Year | 296 (partial) |
@@ -53,9 +53,9 @@ Charts are generated on the first run. Customize them freely; only the data tabl
 | Update mode | daily |
 | Period | week `2026-W51`, month `Dec 2026`, year `2026` |
 | Window | 365 days |
-| Snapshots | 35 |
+| Snapshots | 36 |
 | Partial | year |
-| Generated at | `2026-12-14T20:14:33.710Z` |
+| Generated at | `2026-12-15T23:57:10.997Z` |
 
 Source data: [`stats/downloads.json`](https://raw.githubusercontent.com/N6REJ/Bears-Mailbox/main/stats/downloads.json)
 
