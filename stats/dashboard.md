@@ -42,7 +42,7 @@ Charts are generated on the first run. Customize them freely; only the data tabl
 |---|---|
 | Total | 307 |
 | Day | 0 |
-| Week | 2 |
+| Week | 0 |
 | Month | 60 |
 | Year | 298 (partial) |
 
@@ -51,11 +51,11 @@ Charts are generated on the first run. Customize them freely; only the data tabl
 | Repository | `N6REJ/Bears-Mailbox` |
 | CurseForge mod id | `1791553` |
 | Update mode | daily |
-| Period | week `2026-W51`, month `Dec 2026`, year `2026` |
+| Period | week `2026-W52`, month `Dec 2026`, year `2026` |
 | Window | 365 days |
-| Snapshots | 41 |
+| Snapshots | 42 |
 | Partial | year |
-| Generated at | `2026-12-20T09:50:10.624Z` |
+| Generated at | `2026-12-21T11:23:30.350Z` |
 
 Source data: [`stats/downloads.json`](https://raw.githubusercontent.com/N6REJ/Bears-Mailbox/main/stats/downloads.json)
 
