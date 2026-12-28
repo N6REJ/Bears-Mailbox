@@ -40,22 +40,22 @@ Charts are generated on the first run. Customize them freely; only the data tabl
 
 | Metric | Value |
 |---|---|
-| Total | 308 |
-| Day | 0 |
-| Week | 1 |
-| Month | 61 |
-| Year | 299 (partial) |
+| Total | 310 |
+| Day | 2 |
+| Week | 0 |
+| Month | 63 |
+| Year | 301 (partial) |
 
 | Field | Value |
 |---|---|
 | Repository | `N6REJ/Bears-Mailbox` |
 | CurseForge mod id | `1791553` |
 | Update mode | daily |
-| Period | week `2026-W52`, month `Dec 2026`, year `2026` |
+| Period | week `2026-W53`, month `Dec 2026`, year `2026` |
 | Window | 365 days |
-| Snapshots | 48 |
+| Snapshots | 49 |
 | Partial | year |
-| Generated at | `2026-12-27T10:50:35.713Z` |
+| Generated at | `2026-12-28T12:41:36.806Z` |
 
 Source data: [`stats/downloads.json`](https://raw.githubusercontent.com/N6REJ/Bears-Mailbox/main/stats/downloads.json)
 
