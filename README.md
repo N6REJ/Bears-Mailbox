@@ -1,6 +1,13 @@
 # Bears Mailbox
 
-[![WoW Version](https://img.shields.io/badge/WoW-Retail%20%26%20Forever-darkgreen)](https://worldofwarcraft.blizzard.com/) [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT) [![GitHub](https://img.shields.io/badge/GitHub-Source-blue?logo=github)](https://github.com/N6REJ/Bears-Mailbox)
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
+![Size](https://img.shields.io/github/repo-size/N6REJ/Bears-Mailbox)
+[![Build Curse Release](https://github.com/N6REJ/Bears-Mailbox/actions/workflows/release.yml/badge.svg)](https://github.com/N6REJ/Bears-Mailbox/actions/workflows/release.yml)
+[![GitHub release](https://img.shields.io/github/release/N6REJ/Bears-Mailbox.svg)](https://GitHub.com/N6REJ/Bears-Mailbox/releases/)
+
+![Supports](https://img.shields.io/badge/Supports-Retail-0B68D7)
+![12.1.5](https://img.shields.io/badge/Ready_for-12.1.5-darkgreen)
+[![curse](https://img.shields.io/badge/Curseforge_Project_ID:-1791553-purple)](https://www.curseforge.com/wow/addons/bears-mailbox)
 
 A World of Warcraft mailbox addon inspired by TradeSkillMaster's mail module. It opens all mail at once, lists your inbox with item names and gold, and sends far more than the default 12 items per mail by queuing items and splitting them into multiple mails automatically.
 
