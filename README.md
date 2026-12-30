@@ -88,3 +88,9 @@ Built for **retail** (12.0.x) with `## Interface: 120105`, plus Forever support 
 
 ## License
 MIT License — see `LICENSE`.
+
+## Support
+
+If you enjoy this addon, you can support development with a donation:
+
+[![Donate with PayPal](https://img.shields.io/badge/Donate-PayPal-blue?logo=paypal)](https://www.paypal.me/BearLeeAble)
